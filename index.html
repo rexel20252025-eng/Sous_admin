@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MaTontine - Sous-Admin Groupe</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+    --bg:#0a0a0b;
+    --surface:#131314;
+    --surface2:#1b1912;
+    --border:#2a2418;
+    --gold:#e4b95d;
+    --gold-light:#f5d98a;
+    --muted:#8f8a7e;
+    --text:#f4f1ea;
+    --mine:#3d3016;
+    --other:#1a1a1c;
+    --green:#66e4b4;
+    --red:#ff5c5c;
+}
+
+* { box-sizing:border-box; margin:0; padding:0; font-family:Inter,sans-serif; }
+html, body { height:100%; }
+
+body {
+    background:radial-gradient(900px 500px at 50% -180px,rgba(228,185,93,.16),transparent 70%),var(--bg);
+    color:var(--text);
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+}
+
+header {
+    padding:14px 18px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    border-bottom:1px solid var(--border);
+    background:rgba(10,10,11,.94);
+    backdrop-filter:blur(14px);
+    position:sticky;
+    top:0;
+    z-index:20;
+}
+
+.retour {
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    border:1px solid var(--gold);
+    background:#211b10;
+    color:var(--gold);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    flex-shrink:0;
+}
+
+.titre { min-width:0; flex:1; }
+.titre h1 { font-size:16px; color:var(--gold-light); display:flex; align-items:center; gap:7px; }
+.titre p { font-size:11px; color:var(--muted); margin-top:2px; }
+
+.btn-toggle-groupe {
+    padding:9px 13px;
+    border-radius:12px;
+    border:1px solid transparent;
+    font-size:11px;
+    font-weight:800;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    white-space:nowrap;
+}
+
+.btn-toggle-groupe:disabled { opacity:.45; cursor:not-allowed; }
+
+.btn-toggle-groupe.ouvert {
+    background:rgba(255,92,92,.14);
+    border-color:rgba(255,92,92,.55);
+    color:#ff9b9b;
+}
+
+.btn-toggle-groupe.ferme {
+    background:rgba(102,228,180,.15);
+    border-color:rgba(102,228,180,.55);
+    color:var(--green);
+}
+
+.bandeau-statut {
+    padding:9px 16px;
+    font-size:12px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    border-bottom:1px solid var(--border);
+    background:var(--surface);
+}
+
+.bandeau-statut.ouvert { color:var(--green); }
+.bandeau-statut.ferme { background:rgba(255,92,92,.12); color:#ffa8a8; }
+
+.bandeau-gauche { display:flex; align-items:center; gap:8px; font-weight:600; }
+.bandeau-membres { font-size:11px; color:var(--gold-light); font-weight:700; }
+
+.panneau-acces {
+    margin:18px auto;
+    width:calc(100% - 28px);
+    max-width:420px;
+    background:linear-gradient(145deg,#1b170e,#121214);
+    border:1px solid var(--gold);
+    border-radius:18px;
+    padding:20px;
+    box-shadow:0 14px 36px rgba(0,0,0,.55);
+}
+
+.panneau-acces h2 {
+    font-size:17px;
+    color:var(--gold-light);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:8px;
+}
+
+.panneau-acces p {
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.5;
+    margin-bottom:14px;
+}
+
+.champ-code-wrap {
+    display:flex;
+    gap:8px;
+    margin-bottom:10px;
+}
+
+.champ-code-wrap input {
+    flex:1;
+    min-width:0;
+    background:#1f1f21;
+    border:1px solid #4a3d24;
+    border-radius:12px;
+    padding:12px 14px;
+    color:#fff;
+    font-size:15px;
+}
+
+.btn-oeil {
+    width:46px;
+    border-radius:12px;
+    border:1px solid #4a3d24;
+    background:#1a1812;
+    color:var(--gold);
+    cursor:pointer;
+    font-size:15px;
+}
+
+.erreur-code {
+    min-height:18px;
+    font-size:12px;
+    color:#ff8a8a;
+    margin-bottom:10px;
+    font-weight:600;
+}
+
+.btn-valider-code {
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(90deg,#e4b95d,#f5d98a);
+    color:#17120a;
+    font-size:13px;
+    font-weight:800;
+    cursor:pointer;
+}
+
+#zoneSousAdmin {
+    display:none;
+    flex:1;
+    flex-direction:column;
+    min-height:0;
+}
+
+#zoneSousAdmin.actif {
+    display:flex;
+}
+
+#messages {
+    flex:1;
+    overflow-y:auto;
+    padding:16px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.msg {
+    max-width:85%;
+    padding:10px 12px;
+    border-radius:14px;
+    background:var(--other);
+    border:1px solid var(--border);
+    font-size:14px;
+    line-height:1.45;
+    overflow-wrap:anywhere;
+}
+
+.msg.mine { align-self:flex-end; background:var(--mine); border-color:#80632e; }
+.msg.annonce { box-shadow:0 0 0 1px rgba(228,185,93,.55); }
+.msg .auteur { font-size:11px; font-weight:700; color:var(--gold); margin-bottom:4px; }
+.msg.admin .auteur::after { content:" ★"; color:var(--gold-light); font-size:11px; }
+.msg.sous-admin .auteur::after { content:" · Sous-Admin"; color:var(--green); font-size:10px; }
+
+.tag-annonce {
+    display:inline-block;
+    font-size:9px;
+    font-weight:800;
+    color:#17120a;
+    background:var(--gold);
+    padding:2px 7px;
+    border-radius:10px;
+    margin-bottom:6px;
+}
+
+.citation {
+    border-left:3px solid var(--gold);
+    background:rgba(228,185,93,.08);
+    padding:6px 8px;
+    border-radius:8px;
+    font-size:12px;
+    color:#d9cdb0;
+    margin-bottom:6px;
+}
+
+.citation strong { display:block; font-size:11px; color:var(--gold); }
+
+.msg img {
+    display:block;
+    max-width:100%;
+    max-height:260px;
+    border-radius:10px;
+    margin-top:6px;
+    border:1px solid #80632e;
+}
+
+.msg-pied {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-top:8px;
+    flex-wrap:wrap;
+}
+
+.msg time { font-size:10px; color:#aaa; }
+
+.msg-actions {
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+}
+
+.btn-repondre {
+    background:rgba(228,185,93,.14);
+    border:1px solid rgba(228,185,93,.35);
+    color:var(--gold-light);
+    font-size:10px;
+    font-weight:700;
+    padding:4px 8px;
+    border-radius:8px;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+}
+
+.btn-supprimer {
+    background:rgba(255,92,92,.14);
+    border:1px solid rgba(255,92,92,.4);
+    color:#ff9e9e;
+    font-size:10px;
+    font-weight:700;
+    padding:4px 8px;
+    border-radius:8px;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+}
+
+.btn-supprimer:disabled { opacity:.5; cursor:not-allowed; }
+
+.vide { color:var(--muted); text-align:center; margin:auto; font-size:13px; padding:20px; }
+
+.barre-reponse {
+    display:none;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:8px 14px;
+    background:var(--surface2);
+    border-top:1px solid var(--border);
+    font-size:12px;
+}
+
+.barre-reponse.visible { display:flex; }
+.barre-reponse-texte { min-width:0; flex:1; }
+.barre-reponse-texte strong { color:var(--gold); display:block; font-size:11px; }
+.barre-reponse-texte span { color:#ddd5c0; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+.btn-annuler-reponse {
+    background:none;
+    border:none;
+    color:#ff9b9b;
+    font-size:15px;
+    cursor:pointer;
+    padding:4px 6px;
+}
+
+.options-envoi {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:6px 14px;
+    background:var(--surface);
+    border-top:1px solid var(--border);
+    font-size:11px;
+}
+
+.check-annonce {
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    color:var(--gold-light);
+    font-weight:600;
+    cursor:pointer;
+    user-select:none;
+}
+
+.check-annonce input { accent-color:var(--gold); cursor:pointer; }
+
+#apercu { color:var(--gold-light); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+form.envoi-form {
+    display:flex;
+    gap:8px;
+    padding:10px 12px 14px;
+    align-items:center;
+    background:var(--surface);
+}
+
+form.envoi-form input[type=text] {
+    flex:1;
+    min-width:0;
+    background:#1f1f21;
+    border:1px solid #3a3122;
+    border-radius:12px;
+    padding:12px;
+    color:#fff;
+    font-size:14px;
+}
+
+form.envoi-form button {
+    width:46px;
+    height:46px;
+    border-radius:12px;
+    border:0;
+    flex-shrink:0;
+    background:var(--gold);
+    color:#17120a;
+    font-size:16px;
+    cursor:pointer;
+}
+
+form.envoi-form button.secondaire {
+    background:#211b10;
+    color:var(--gold);
+    border:1px solid var(--gold);
+}
+
+form.envoi-form button:disabled { opacity:.5; cursor:not-allowed; }
+#fichier { display:none; }
+</style>
+</head>
+<body>
+
+<header>
+    <a href="groupe.html" class="retour" aria-label="Retour au groupe">
+        <i class="fa-solid fa-arrow-left"></i>
+    </a>
+    <div class="titre">
+        <h1><i class="fa-solid fa-shield-halved"></i> Espace Sous-Admin</h1>
+        <p id="sousTitre">Saisissez le code sousadmin123</p>
+    </div>
+    <button type="button" id="btnToggleGroupe" class="btn-toggle-groupe ouvert" disabled>
+        <i class="fa-solid fa-lock"></i>
+        <span>Fermer le groupe</span>
+    </button>
+</header>
+
+<section id="panneauAcces" class="panneau-acces">
+    <h2><i class="fa-solid fa-key"></i> Connexion Sous-Admin</h2>
+    <p>Entrez uniquement le code <strong>sousadmin123</strong> pour accéder à l'espace sous-admin. Vous pouvez supprimer uniquement vos propres messages.</p>
+    <form id="formulaireCode">
+        <div class="champ-code-wrap">
+            <input type="text" id="inputCodeSousAdmin" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Saisir sousadmin123" required>
+            <button type="button" id="btnOeil" class="btn-oeil" aria-label="Masquer ou afficher le code">
+                <i class="fa-solid fa-eye-slash"></i>
+            </button>
+        </div>
+        <div id="erreurCode" class="erreur-code"></div>
+        <button type="submit" id="btnValiderCode" class="btn-valider-code">Déverrouiller</button>
+    </form>
+</section>
+
+<div id="zoneSousAdmin">
+    <div id="bandeauStatut" class="bandeau-statut ouvert">
+        <div class="bandeau-gauche">
+            <i class="fa-solid fa-door-open" id="iconeEtatGroupe"></i>
+            <span id="texteEtatGroupe">Groupe ouvert aux membres</span>
+        </div>
+        <span class="bandeau-membres" id="compteurMembres">0 membre</span>
+    </div>
+
+    <div id="messages"><div class="vide">Chargement des messages...</div></div>
+
+    <div id="barreReponse" class="barre-reponse">
+        <div class="barre-reponse-texte">
+            <strong id="reponseNom"></strong>
+            <span id="reponseExtrait"></span>
+        </div>
+        <button type="button" id="btnAnnulerReponse" class="btn-annuler-reponse" aria-label="Annuler la réponse">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <div class="options-envoi">
+        <label class="check-annonce">
+            <input type="checkbox" id="chkAnnonce">
+            <span>Publier comme annonce</span>
+        </label>
+        <span id="apercu"></span>
+    </div>
+
+    <form id="formulaire" class="envoi-form">
+        <input type="file" id="fichier" accept="image/jpeg,image/png,image/webp">
+        <button type="button" class="secondaire" id="btnPhoto" aria-label="Ajouter une photo">
+            <i class="fa-solid fa-camera"></i>
+        </button>
+        <input type="text" id="texte" maxlength="1000" placeholder="Répondre ou écrire en tant que Sous-Admin...">
+        <button type="submit" id="btnEnvoyer" aria-label="Envoyer">
+            <i class="fa-solid fa-paper-plane"></i>
+        </button>
+    </form>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
+import { getDatabase, ref, push, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-database.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyC6dju32G1ILcNaeB4kZc2VltTpJmVIS20",
+    authDomain: "matontine-beefb.firebaseapp.com",
+    databaseURL: "https://matontine-beefb-default-rtdb.firebaseio.com",
+    projectId: "matontine-beefb",
+    storageBucket: "matontine-beefb.firebasestorage.app",
+    messagingSenderId: "642250537489",
+    appId: "1:642250537489:web:562ebb2e83d1f51c7c4fb0"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const CLOUD_NAME = "zlpdwpfe";
+const UPLOAD_PRESET = "tontigo_support";
+const CODE_SOUS_ADMIN = "sousadmin123";
+const NOM_SOUS_ADMIN = "Sous-Admin";
+const UID_SOUS_ADMIN = "sous_admin_code";
+
+const $ = id => document.getElementById(id);
+
+let moi = null;
+let groupeFerme = false;
+let messageCible = null;
+let ecoutesDemarrees = false;
+let codeMasque = false;
+
+function formaterAuteur(m) {
+    if (m?.admin === true) return "Grand Admin";
+    if (m?.sousAdmin === true) return m?.expediteurNom || NOM_SOUS_ADMIN;
+    const brut = String(m?.expediteurNom || "").trim();
+    if (!brut || /^\+?\d[\d\s\-()]{5,}$/.test(brut)) return "Membre";
+    return brut;
+}
+
+function estMonMessage(m) {
+    if (!m || !moi) return false;
+    return m.expediteurUid === moi.uid;
+}
+
+function activerSessionSousAdmin() {
+    moi = {
+        uid: UID_SOUS_ADMIN,
+        nom: NOM_SOUS_ADMIN,
+        sousAdmin: true
+    };
+
+    $("panneauAcces").style.display = "none";
+    $("zoneSousAdmin").classList.add("actif");
+    $("sousTitre").textContent = "Connecté : Sous-Admin";
+    actualiserEtatGroupeUI();
+
+    if (!ecoutesDemarrees) {
+        ecoutesDemarrees = true;
+
+        onValue(ref(db, "users"), snap => {
+            const users = snap.val() || {};
+            const nb = Object.values(users).filter(u => u && typeof u === "object").length;
+            $("compteurMembres").textContent = nb > 1 ? `${nb} membres` : `${nb} membre`;
+        });
+
+        onValue(ref(db, "groupeConfig"), snap => {
+            const cfg = snap.val() || {};
+            groupeFerme = cfg.ferme === true;
+            actualiserEtatGroupeUI();
+        });
+
+        onValue(
+            ref(db, "groupeChat"),
+            snapshot => afficher(snapshot.val() || {}),
+            error => {
+                $("messages").innerHTML = `<div class="vide">Erreur de chargement : ${error.message}</div>`;
+            }
+        );
+    }
+}
+
+function actualiserEtatGroupeUI() {
+    const btn = $("btnToggleGroupe");
+    const bandeau = $("bandeauStatut");
+    const icone = $("iconeEtatGroupe");
+    const texte = $("texteEtatGroupe");
+
+    btn.disabled = !moi;
+
+    if (groupeFerme) {
+        btn.className = "btn-toggle-groupe ferme";
+        btn.innerHTML = `<i class="fa-solid fa-lock-open"></i><span>Ouvrir le groupe</span>`;
+        bandeau.className = "bandeau-statut ferme";
+        icone.className = "fa-solid fa-lock";
+        texte.textContent = "Groupe fermé — les membres ne peuvent pas envoyer de messages";
+    } else {
+        btn.className = "btn-toggle-groupe ouvert";
+        btn.innerHTML = `<i class="fa-solid fa-lock"></i><span>Fermer le groupe</span>`;
+        bandeau.className = "bandeau-statut ouvert";
+        icone.className = "fa-solid fa-door-open";
+        texte.textContent = "Groupe ouvert aux membres";
+    }
+}
+
+function choisirReponse(msg) {
+    const nomAuteur = formaterAuteur(msg);
+    const extraitSource = (msg.texte || (msg.imageUrl ? "[Photo]" : "")).trim();
+    messageCible = {
+        nom: nomAuteur,
+        extrait: extraitSource.length > 110 ? extraitSource.slice(0, 110) + "…" : extraitSource
+    };
+    $("reponseNom").textContent = "Réponse à " + messageCible.nom;
+    $("reponseExtrait").textContent = messageCible.extrait || "Message";
+    $("barreReponse").classList.add("visible");
+    $("texte").focus();
+}
+
+function reinitialiserReponse() {
+    messageCible = null;
+    $("reponseNom").textContent = "";
+    $("reponseExtrait").textContent = "";
+    $("barreReponse").classList.remove("visible");
+}
+
+$("btnAnnulerReponse").onclick = reinitialiserReponse;
+
+async function supprimerMonMessage(idMessage, msg, btnSuppr) {
+    if (!moi || !idMessage) return;
+    if (!estMonMessage(msg)) {
+        alert("Le sous-admin ne peut supprimer que ses propres messages.");
+        return;
+    }
+    if (!confirm("Supprimer votre message ?")) return;
+
+    if (btnSuppr) btnSuppr.disabled = true;
+    try {
+        await remove(ref(db, `groupeChat/${idMessage}`));
+    } catch (err) {
+        alert("Impossible de supprimer le message : " + err.message);
+        if (btnSuppr) btnSuppr.disabled = false;
+    }
+}
+
+$("btnOeil").addEventListener("click", () => {
+    codeMasque = !codeMasque;
+    $("inputCodeSousAdmin").type = codeMasque ? "password" : "text";
+    $("btnOeil").innerHTML = codeMasque
+        ? `<i class="fa-solid fa-eye"></i>`
+        : `<i class="fa-solid fa-eye-slash"></i>`;
+});
+
+$("formulaireCode").addEventListener("submit", e => {
+    e.preventDefault();
+    const saisie = $("inputCodeSousAdmin").value.trim();
+
+    if (saisie !== CODE_SOUS_ADMIN) {
+        $("erreurCode").textContent = "Code incorrect. Utilisez : sousadmin123";
+        return;
+    }
+
+    $("erreurCode").textContent = "";
+    activerSessionSousAdmin();
+});
+
+$("btnToggleGroupe").addEventListener("click", async () => {
+    if (!moi) return;
+    const futurEtat = !groupeFerme;
+    const confirmation = confirm(
+        futurEtat
+            ? "Voulez-vous vraiment fermer le groupe ? Les membres ne pourront plus envoyer de messages."
+            : "Voulez-vous rouvrir le groupe aux membres ?"
+    );
+    if (!confirmation) return;
+
+    const btn = $("btnToggleGroupe");
+    btn.disabled = true;
+
+    try {
+        await update(ref(db, "groupeConfig"), {
+            ferme: futurEtat,
+            modifieParUid: moi.uid,
+            modifieParNom: NOM_SOUS_ADMIN,
+            dateModification: Date.now()
+        });
+    } catch (err) {
+        alert("Impossible de modifier l'état du groupe : " + err.message);
+    } finally {
+        btn.disabled = false;
+    }
+});
+
+function afficher(messages) {
+    const zone = $("messages");
+    const entrees = Object.entries(messages)
+        .sort((a, b) => Number(a[1].date || 0) - Number(b[1].date || 0));
+
+    zone.innerHTML = "";
+
+    if (!entrees.length) {
+        zone.innerHTML = `<div class="vide">Aucun message dans le groupe pour le moment.</div>`;
+        return;
+    }
+
+    for (const [id, m] of entrees) {
+        if (!m || typeof m !== "object") continue;
+
+        const estMoi = estMonMessage(m);
+        const bulle = document.createElement("div");
+        bulle.className = "msg"
+            + (estMoi ? " mine" : "")
+            + (m.admin === true ? " admin" : "")
+            + (m.sousAdmin === true ? " sous-admin" : "")
+            + (m.annonce ? " annonce" : "");
+
+        if (m.annonce) {
+            const tag = document.createElement("span");
+            tag.className = "tag-annonce";
+            tag.textContent = "ANNONCE";
+            bulle.appendChild(tag);
+        }
+
+        const auteur = document.createElement("div");
+        auteur.className = "auteur";
+        auteur.textContent = formaterAuteur(m);
+        bulle.appendChild(auteur);
+
+        if (m.reponseA) {
+            const cite = document.createElement("div");
+            cite.className = "citation";
+            const nomCite = document.createElement("strong");
+            nomCite.textContent = m.reponseA.nom || "Membre";
+            const extraitCite = document.createElement("span");
+            extraitCite.textContent = m.reponseA.extrait || "";
+            cite.append(nomCite, extraitCite);
+            bulle.appendChild(cite);
+        }
+
+        if (m.texte) {
+            const p = document.createElement("div");
+            p.textContent = m.texte;
+            bulle.appendChild(p);
+        }
+
+        if (m.imageUrl) {
+            const lien = document.createElement("a");
+            lien.href = m.imageUrl;
+            lien.target = "_blank";
+            lien.rel = "noopener noreferrer";
+            const img = document.createElement("img");
+            img.src = m.imageUrl;
+            img.alt = "Photo";
+            img.loading = "lazy";
+            lien.appendChild(img);
+            bulle.appendChild(lien);
+        }
+
+        const pied = document.createElement("div");
+        pied.className = "msg-pied";
+
+        const date = document.createElement("time");
+        date.textContent = new Date(Number(m.date || Date.now())).toLocaleString("fr-FR");
+
+        const actions = document.createElement("div");
+        actions.className = "msg-actions";
+
+        const btnRep = document.createElement("button");
+        btnRep.type = "button";
+        btnRep.className = "btn-repondre";
+        btnRep.innerHTML = `<i class="fa-solid fa-reply"></i> Répondre`;
+        btnRep.onclick = () => choisirReponse(m);
+        actions.appendChild(btnRep);
+
+        if (estMoi) {
+            const btnSuppr = document.createElement("button");
+            btnSuppr.type = "button";
+            btnSuppr.className = "btn-supprimer";
+            btnSuppr.innerHTML = `<i class="fa-solid fa-trash"></i> Supprimer`;
+            btnSuppr.onclick = () => supprimerMonMessage(id, m, btnSuppr);
+            actions.appendChild(btnSuppr);
+        }
+
+        pied.append(date, actions);
+        bulle.appendChild(pied);
+        zone.appendChild(bulle);
+    }
+
+    zone.scrollTop = zone.scrollHeight;
+}
+
+$("btnPhoto").onclick = () => $("fichier").click();
+
+$("fichier").onchange = () => {
+    const f = $("fichier").files[0];
+    $("apercu").textContent = f ? "Photo : " + f.name : "";
+};
+
+$("formulaire").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!moi) return;
+
+    const texte = $("texte").value.trim();
+    const fichier = $("fichier").files[0];
+    const estAnnonce = $("chkAnnonce").checked;
+
+    if (!texte && !fichier) return;
+
+    if (fichier) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(fichier.type)) {
+            alert("Formats autorisés : JPG, PNG, WEBP.");
+            return;
+        }
+        if (fichier.size > 5 * 1024 * 1024) {
+            alert("La photo ne doit pas dépasser 5 Mo.");
+            return;
+        }
+    }
+
+    const bouton = $("btnEnvoyer");
+    bouton.disabled = true;
+
+    try {
+        let imageUrl = "";
+
+        if (fichier) {
+            $("apercu").textContent = "Envoi de la photo en cours...";
+            const fd = new FormData();
+            fd.append("file", fichier);
+            fd.append("upload_preset", UPLOAD_PRESET);
+
+            const reponse = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
+                method: "POST",
+                body: fd
+            });
+            const json = await reponse.json();
+            if (!reponse.ok) throw new Error(json.error?.message || "Échec de l'envoi de la photo.");
+            imageUrl = json.secure_url;
+        }
+
+        const payload = {
+            texte,
+            imageUrl,
+            expediteurUid: moi.uid,
+            expediteurNom: NOM_SOUS_ADMIN,
+            sousAdmin: true,
+            annonce: estAnnonce,
+            date: Date.now()
+        };
+
+        if (messageCible) {
+            payload.reponseA = messageCible;
+        }
+
+        await set(push(ref(db, "groupeChat")), payload);
+
+        $("texte").value = "";
+        $("fichier").value = "";
+        $("apercu").textContent = "";
+        $("chkAnnonce").checked = false;
+        reinitialiserReponse();
+
+    } catch (err) {
+        alert("Envoi impossible : " + err.message);
+    } finally {
+        bouton.disabled = false;
+    }
+});
+</script>
+</body>
+</html>
